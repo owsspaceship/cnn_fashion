@@ -1,37 +1,38 @@
-# Fashion-MNIST CNN Assignment
+# Fashion-MNIST CNN
 
-A convolutional neural network (CNN) project for classifying Fashion-MNIST clothing images with PyTorch. The notebook mirrors the original assignment's 12-cell flow: data loading, baseline model, training loop, hyperparameter search, analysis, and discussion, with CNN layers replacing the MLP.
+An end-to-end, notebook-first PyTorch project for Fashion-MNIST classification. The notebook covers data extraction and preprocessing, baseline training, validation, a controlled convolution-stride and pooling comparison, optimizer hyperparameter experiments, error analysis, and feature extraction from the best validation-selected CNN.
 
 ## Project structure
 
 ```text
 cnn_fashion/
-├── cnn_fashion_mnist.ipynb    # 12-cell assignment-style notebook
-├── cnn_fashion_mnist.py       # Reproducible training and analysis
+├── cnn_fashion_mnist.ipynb    # Single end-to-end workflow
+├── src/
+│   ├── config.py              # Dataset and experiment constants
+│   ├── data.py                # Downloading, IDX parsing, split creation, loaders
+│   ├── preprocessing.py       # Training-split normalization
+│   ├── model.py               # CNN architecture, stride/pooling, feature APIs
+│   ├── training.py            # Epoch and training loops with best checkpoint
+│   ├── evaluation.py          # Predictions and feature extraction
+│   └── viz.py                 # Shared notebook plotting helpers
+├── results/
+│   ├── data_processing/grayscale/
+│   ├── training/grayscale/
+│   ├── tuning/grayscale/
+│   ├── eval/grayscale/
+│   └── feature_extraction/grayscale/
 ├── README.md
-└── data/                      # Local Fashion-MNIST IDX files (not committed)
+└── data/                      # Local Fashion-MNIST files (not committed)
 ```
 
-The original assignment's report documents are intentionally not copied; they contain assignment-specific results and personal information.
+## Setup and run
 
-## Setup
+Use Python 3.10 or newer with PyTorch, NumPy, pandas, Matplotlib, and scikit-learn installed. Open `cnn_fashion_mnist.ipynb` from the repository root and run its cells in order. The first run downloads the public Fashion-MNIST IDX files into `data/`; an internet connection is needed only for that download.
 
-Use Python 3.10 or newer with PyTorch, NumPy, pandas, Matplotlib, and scikit-learn installed. On the first run, the script downloads and unpacks the four IDX files from the public [Fashion-MNIST GitHub repository](https://github.com/zalandoresearch/fashion-mnist) into `data/`. An internet connection is only required for this initial download. Dataset files are ignored by Git and are not uploaded to this repository.
+The notebook uses a reproducible 50,000/10,000 train/validation split and holds back the official test set until model selection is complete. It trains a baseline and eight configurations for 10 epochs each, so CPU training may take a while.
 
-## Run
+## CNN and features
 
-Run the complete baseline, eight-configuration hyperparameter experiment, and validation analysis:
+The model supports convolution stride 1 or 2 and max or average pooling. The first four experiment configurations compare those architectural choices with training settings held fixed. The best validation checkpoint is then used for the confusion matrix, test evaluation, and validation feature extraction. The extracted feature maps are shaped `(examples, channels, height, width)`; learned 128-dimensional embeddings are shaped `(examples, 128)`.
 
-```bash
-python cnn_fashion_mnist.py
-```
-
-Or open `cnn_fashion_mnist.ipynb` in Jupyter and run the 12 cells in order. It uses 50,000 images for training and 10,000 for validation; the official test set is held out until the best validation model is selected. The baseline and each of the eight hyperparameter configurations run for 10 epochs, so training can take a while on CPU.
-
-## What it covers
-
-- Reads and validates the Fashion-MNIST IDX files.
-- Computes normalization statistics from training images only.
-- Trains a CNN baseline and compares SGD/Adam, learning rates, and batch sizes.
-- Reports evaluation-mode training/validation metrics, plots validation accuracy and loss curves, and displays a validation confusion matrix.
-- Evaluates the selected model once on the held-out test set.
+The notebook saves plots and metrics organized by task and grayscale modality. Feature artifacts include the selected checkpoint, embeddings and labels for the full validation split, and convolutional maps for the first 16 validation examples.

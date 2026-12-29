@@ -1,0 +1,11 @@
+# Results
+
+Run the notebook from the repository root. Outputs are grouped by task and modality:
+
+- `data_processing/grayscale/`: split sizes and sample training images.
+- `training/grayscale/`: baseline metrics, training history, and loss curves.
+- `tuning/grayscale/`: all experiment metrics and validation comparison.
+- `eval/grayscale/`: validation confusion matrix and held-out test metrics.
+- `feature_extraction/grayscale/`: best model checkpoint and validation features.
+
+The feature archive stores embeddings and labels for the complete validation split, plus convolutional feature maps for the first 16 validation examples. The notebook recreates these artifacts when rerun.
