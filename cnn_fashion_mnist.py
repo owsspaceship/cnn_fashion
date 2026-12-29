@@ -189,6 +189,18 @@ def train_model(model, train_loader, val_loader, criterion, optimizer, device, e
     return history
 
 
+def evaluate_accuracy(model, loader, device):
+    model.eval()
+    correct = 0
+    count = 0
+    with torch.no_grad():
+        for images, labels in loader:
+            images, labels = images.to(device), labels.to(device)
+            correct += (model(images).argmax(dim=1) == labels).sum().item()
+            count += labels.size(0)
+    return correct / count
+
+
 def make_loaders(train_dataset, val_dataset, batch_size, pin_memory):
     generator = torch.Generator().manual_seed(SEED)
     train_loader = DataLoader(
@@ -230,6 +242,11 @@ def main():
         device,
         EPOCHS,
     )
+    baseline_train_acc = evaluate_accuracy(
+        baseline_model, baseline_train_loader, device
+    )
+    print(f"Baseline training accuracy: {baseline_train_acc:.2%}")
+    print(f"Baseline validation accuracy: {baseline_history['val_acc'][-1]:.2%}")
 
     experiments = [
         {"optimizer": "SGD", "lr": 0.01, "batch_size": 64},
@@ -266,6 +283,7 @@ def main():
         history = train_model(
             model, train_loader, val_loader, criterion, optimizer, device, EPOCHS
         )
+        train_acc = evaluate_accuracy(model, train_loader, device)
         val_acc = history["val_acc"][-1]
         results.append(
             {
@@ -274,7 +292,7 @@ def main():
                 "Learning Rate": config["lr"],
                 "Batch Size": config["batch_size"],
                 "Final Train Loss": history["train_loss"][-1],
-                "Final Train Accuracy": history["train_acc"][-1],
+                "Final Train Accuracy": train_acc,
                 "Final Val Loss": history["val_loss"][-1],
                 "Final Val Accuracy": val_acc,
             }
