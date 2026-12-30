@@ -1,0 +1,12 @@
+Run,Experiment,Stride,Pooling,Loss function,Label smoothing,Optimizer,Learning rate,Batch size,Train loss,Train accuracy,Validation loss,Validation accuracy
+1,Architecture,1,max,CrossEntropyLoss,0.05,Adam,0.001,64,0.3835291684341431,0.97092,0.475771231842041,0.9291
+6,Learning rate,1,max,CrossEntropyLoss,0.05,Adam,0.001,64,0.3835291684341431,0.97092,0.475771231842041,0.9291
+2,Architecture,1,avg,CrossEntropyLoss,0.05,Adam,0.001,64,0.4177918319225311,0.95272,0.4723984929561615,0.9288
+Baseline,Baseline,1,max,CrossEntropyLoss,0.05,Adam,0.001,64,0.3725163885307312,0.9765,0.4752049865722656,0.9279
+10,Learning rate,1,max,CrossEntropyLoss,0.05,SGD,0.3,64,0.42697391952514646,0.9537,0.5206650786399841,0.9161
+9,Learning rate,1,max,CrossEntropyLoss,0.05,SGD,0.1,64,0.441890836315155,0.94184,0.5046792296886444,0.9143
+3,Architecture,2,max,CrossEntropyLoss,0.05,Adam,0.001,64,0.45213199213027955,0.93718,0.5192680299758912,0.9074
+5,Learning rate,1,max,CrossEntropyLoss,0.05,Adam,0.0001,64,0.5069838404846191,0.9137,0.5320221530914306,0.9049
+4,Architecture,2,avg,CrossEntropyLoss,0.05,Adam,0.001,64,0.5260275673294067,0.90338,0.5599738818645478,0.8927
+7,Learning rate,1,max,CrossEntropyLoss,0.05,Adam,0.01,64,0.5365173972702026,0.90548,0.5799910593032837,0.8904
+8,Learning rate,1,max,CrossEntropyLoss,0.05,SGD,0.01,64,0.567672602481842,0.88814,0.5868258557796479,0.88

@@ -1,0 +1,4 @@
+split,examples
+train,50000
+validation,10000
+test,10000
