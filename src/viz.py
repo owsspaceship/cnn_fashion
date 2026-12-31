@@ -185,6 +185,99 @@ def plot_confusion_matrix(matrix, class_names, output_path):
     _save_and_show(fig, output_path)
 
 
+def plot_confident_errors(
+    images, targets, predictions, confidences, class_names, mean, std, output_path
+):
+    count = len(images)
+    if count == 0:
+        raise ValueError("At least one misclassified image is required")
+    columns = min(4, count)
+    rows = (count + columns - 1) // columns
+    fig, axes = plt.subplots(rows, columns, figsize=(3.2 * columns, 3.2 * rows))
+    axes = np.asarray(axes).reshape(-1)
+    for index, ax in enumerate(axes):
+        ax.axis("off")
+        if index >= count:
+            continue
+        image = _to_grayscale(images[index]) * std + mean
+        ax.imshow(np.clip(image, 0, 1), cmap="gray", vmin=0, vmax=1)
+        ax.set_title(
+            f"True: {class_names[int(targets[index])]}\n"
+            f"Pred: {class_names[int(predictions[index])]} "
+            f"({confidences[index]:.1%})"
+        )
+    fig.suptitle("Most confident validation mistakes")
+    fig.tight_layout()
+    _save_and_show(fig, output_path)
+
+
+def plot_calibration(bins, expected_calibration_error, output_path):
+    populated = [item for item in bins if item["count"]]
+    fig, (reliability_ax, count_ax) = plt.subplots(
+        2, 1, figsize=(7, 7), sharex=True, gridspec_kw={"height_ratios": [3, 1]}
+    )
+    reliability_ax.plot([0, 1], [0, 1], "--", color="#6B7280", label="Perfect calibration")
+    if populated:
+        reliability_ax.plot(
+            [item["confidence"] for item in populated],
+            [item["accuracy"] for item in populated],
+            "o-",
+            color="#2878B5",
+            label="CNN",
+        )
+    reliability_ax.set(
+        ylabel="Fraction correct",
+        title=f"Validation confidence calibration · ECE={expected_calibration_error:.4f}",
+        xlim=(0, 1),
+        ylim=(0, 1),
+    )
+    reliability_ax.grid(alpha=0.25)
+    reliability_ax.legend(frameon=False)
+    count_ax.bar(
+        [item["lower"] for item in bins],
+        [item["count"] for item in bins],
+        width=1 / len(bins),
+        align="edge",
+        color="#8BB9D8",
+        edgecolor="white",
+    )
+    count_ax.set(xlabel="Mean predicted confidence", ylabel="Examples")
+    count_ax.grid(axis="y", alpha=0.25)
+    fig.tight_layout()
+    _save_and_show(fig, output_path)
+
+
+def plot_robustness(results, output_path):
+    groups = {}
+    for row in results:
+        if row["corruption"] == "clean":
+            continue
+        groups.setdefault(row["corruption"], []).append(row)
+    units = {
+        "gaussian_noise": "Noise standard deviation (pixel range)",
+        "rotation_degrees": "Rotation (degrees)",
+        "horizontal_translation": "Horizontal shift (image-width fraction)",
+    }
+    clean_accuracy = next(row["accuracy"] for row in results if row["corruption"] == "clean")
+    fig, axes = plt.subplots(1, len(groups), figsize=(5 * len(groups), 4), squeeze=False)
+    for ax, (corruption, rows) in zip(axes[0], groups.items()):
+        severities = [row["severity"] for row in rows]
+        accuracies = [row["accuracy"] for row in rows]
+        ax.plot(severities, accuracies, marker="o", linewidth=2, color="#2878B5")
+        ax.axhline(clean_accuracy, color="#4B5563", linestyle="--", label="Clean")
+        ax.set(
+            xlabel=units[corruption],
+            ylabel="Test accuracy",
+            title=corruption.replace("_", " ").title(),
+            ylim=(0, 1),
+        )
+        ax.grid(alpha=0.25)
+        ax.legend(frameon=False)
+    fig.suptitle("CNN robustness to common image corruptions")
+    fig.tight_layout()
+    _save_and_show(fig, output_path)
+
+
 def plot_convolution_filters(model, output_path, count=16):
     weights = model.features[0].weight.detach().cpu().numpy()
     count = min(count, weights.shape[0])

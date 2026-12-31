@@ -1,0 +1,11 @@
+true_class,predicted_class,errors
+Shirt,T-shirt/top,122
+T-shirt/top,Shirt,56
+Coat,Shirt,45
+Pullover,Shirt,45
+Shirt,Pullover,45
+Coat,Pullover,44
+Pullover,Coat,30
+Shirt,Coat,29
+Dress,Coat,28
+Coat,Dress,28
