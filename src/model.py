@@ -33,12 +33,24 @@ class FashionCNN(nn.Module):
         """Return the final convolutional feature maps."""
         return self.features(images)
 
+    def extract_feature_stages(self, images):
+        """Return activations after each convolution block and final pooling."""
+        block1 = self.features[1](self.features[0](images))
+        block2 = self.features[4](self.features[3](self.features[2](block1)))
+        final_maps = self.features[5](block2)
+        embedding = self.embedding(torch.flatten(final_maps, start_dim=1))
+        return {
+            "block1": block1,
+            "block2": block2,
+            "final_maps": final_maps,
+            "embedding": embedding,
+        }
+
     def extract_features(self, images):
         """Return convolutional maps and the 128-dimensional learned embedding."""
-        feature_maps = self.forward_features(images)
-        embedding = self.embedding(torch.flatten(feature_maps, start_dim=1))
-        return feature_maps, embedding
+        stages = self.extract_feature_stages(images)
+        return stages["final_maps"], stages["embedding"]
 
     def forward(self, images):
-        _, embedding = self.extract_features(images)
-        return self.output(self.dropout(embedding))
+        stages = self.extract_feature_stages(images)
+        return self.output(self.dropout(stages["embedding"]))

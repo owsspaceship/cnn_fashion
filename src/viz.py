@@ -3,6 +3,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.metrics import ConfusionMatrixDisplay
+from sklearn.decomposition import PCA
 
 
 def plot_sample_images(images, labels, class_names, output_path, count=12):
@@ -182,6 +183,131 @@ def plot_confusion_matrix(matrix, class_names, output_path):
     ax.set_title("Best CNN: validation confusion matrix")
     fig.tight_layout()
     _save_and_show(fig, output_path)
+
+
+def plot_convolution_filters(model, output_path, count=16):
+    weights = model.features[0].weight.detach().cpu().numpy()
+    count = min(count, weights.shape[0])
+    columns = 4
+    rows = (count + columns - 1) // columns
+    fig, axes = plt.subplots(rows, columns, figsize=(8, 2 * rows))
+    axes = np.asarray(axes).reshape(-1)
+    for channel, ax in enumerate(axes):
+        ax.axis("off")
+        if channel >= count:
+            continue
+        kernel = weights[channel, 0]
+        scale = np.abs(kernel).max()
+        ax.imshow(kernel / max(scale, 1e-8), cmap="coolwarm", vmin=-1, vmax=1)
+        ax.set_title(f"Filter {channel}")
+    fig.suptitle("Learned first-layer convolution filters")
+    fig.tight_layout()
+    _save_and_show(fig, output_path)
+
+
+def plot_activation_maps(image, activations, label, class_names, stage, output_path, count=15):
+    maps = np.asarray(activations)
+    if maps.ndim == 4:
+        maps = maps[0]
+    if maps.ndim != 3 or maps.shape[0] == 0:
+        raise ValueError("activations must have shape (channels, height, width)")
+    count = min(count, maps.shape[0])
+    columns = 4
+    rows = (count + 1 + columns - 1) // columns
+    fig, axes = plt.subplots(rows, columns, figsize=(10, 2.4 * rows))
+    axes = np.asarray(axes).reshape(-1)
+    for ax in axes:
+        ax.axis("off")
+    axes[0].imshow(_to_grayscale(image), cmap="gray")
+    axes[0].set_title(f"Input: {class_names[int(label)]}")
+    for index in range(count):
+        activation = maps[index]
+        vmax = np.percentile(activation, 99)
+        axes[index + 1].imshow(activation, cmap="magma", vmin=0, vmax=max(vmax, 1e-8))
+        axes[index + 1].set_title(f"Channel {index}")
+    fig.suptitle(f"{stage}: learned feature activations")
+    fig.tight_layout()
+    _save_and_show(fig, output_path)
+
+
+def plot_embedding_projection(embeddings, labels, predictions, class_names, output_path):
+    if len(embeddings) < 2:
+        raise ValueError("At least two embeddings are needed for PCA")
+    projection = PCA(n_components=2, random_state=42).fit_transform(embeddings)
+    labels = np.asarray(labels)
+    predictions = np.asarray(predictions)
+    correct = labels == predictions
+    colors = plt.get_cmap("tab10").colors
+    fig, ax = plt.subplots(figsize=(10, 8))
+    for class_index, class_name in enumerate(class_names):
+        selected = labels == class_index
+        if not np.any(selected):
+            continue
+        ax.scatter(
+            projection[selected & correct, 0],
+            projection[selected & correct, 1],
+            color=colors[class_index % len(colors)],
+            marker=".",
+            s=10,
+            alpha=0.45,
+            label=class_name,
+            rasterized=True,
+        )
+        ax.scatter(
+            projection[selected & ~correct, 0],
+            projection[selected & ~correct, 1],
+            color=colors[class_index % len(colors)],
+            marker="x",
+            s=22,
+            linewidths=0.8,
+            rasterized=True,
+        )
+    ax.set(
+        xlabel="Principal component 1",
+        ylabel="Principal component 2",
+        title="CNN embedding space by true class",
+    )
+    ax.text(
+        0.99,
+        0.02,
+        "× = misclassified",
+        transform=ax.transAxes,
+        ha="right",
+        va="bottom",
+        fontsize=9,
+    )
+    ax.legend(title="True class", bbox_to_anchor=(1.02, 1), loc="upper left")
+    ax.grid(alpha=0.15)
+    fig.tight_layout()
+    _save_and_show(fig, output_path)
+
+
+def plot_grad_cam(images, heatmaps, targets, predictions, class_names, mean, std, output_path):
+    count = len(images)
+    if count == 0 or len(heatmaps) != count:
+        raise ValueError("Grad-CAM images and heatmaps must have matching nonzero lengths")
+    fig, axes = plt.subplots(count, 2, figsize=(7, 3 * count), squeeze=False)
+    for index, (image, heatmap, target, prediction) in enumerate(
+        zip(images, heatmaps, targets, predictions)
+    ):
+        grayscale = _to_grayscale(image) * std + mean
+        grayscale = np.clip(grayscale, 0, 1)
+        axes[index, 0].imshow(grayscale, cmap="gray", vmin=0, vmax=1)
+        axes[index, 0].set_title(f"Input · true: {class_names[int(target)]}")
+        axes[index, 1].imshow(grayscale, cmap="gray", vmin=0, vmax=1)
+        axes[index, 1].imshow(heatmap, cmap="jet", alpha=0.45, vmin=0, vmax=1)
+        axes[index, 1].set_title(f"Grad-CAM · predicted: {class_names[int(prediction)]}")
+        for ax in axes[index]:
+            ax.axis("off")
+    fig.suptitle("Regions influencing the CNN prediction")
+    fig.tight_layout()
+    _save_and_show(fig, output_path)
+
+
+def _to_grayscale(image):
+    if hasattr(image, "detach"):
+        image = image.detach().cpu().numpy()
+    return np.asarray(image).squeeze()
 
 
 def _save_and_show(fig, output_path):
