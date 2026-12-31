@@ -172,6 +172,41 @@ def plot_learning_rate_sweep(results, output_path):
     _save_and_show(fig, output_path)
 
 
+def plot_quantum_comparison(results, output_path):
+    if not results:
+        raise ValueError("At least one quantum comparison result is required")
+    labels = [row["Variant"] for row in results]
+    colors = ["#4B5563" if label == "Classical CNN" else "#2878B5" for label in labels]
+    positions = np.arange(len(results))
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.5))
+    panels = (
+        ("Validation accuracy", "Accuracy", "Validation accuracy"),
+        ("Training time (seconds)", "Training time (seconds)", "Training time"),
+        ("Validation inference (seconds)", "Inference time (seconds)", "Inference time"),
+    )
+    for ax, (key, ylabel, title) in zip(axes, panels):
+        values = [row[key] for row in results]
+        ax.bar(positions, values, color=colors, edgecolor="white")
+        ax.set_xticks(positions, labels, rotation=25, ha="right")
+        ax.set_ylabel(ylabel)
+        ax.set_title(title)
+        ax.grid(axis="y", alpha=0.25)
+        ax.set_axisbelow(True)
+        for index, value in enumerate(values):
+            label = f"{value:.2%}" if key == "Validation accuracy" else f"{value:.1f}s"
+            ax.annotate(
+                label,
+                (index, value),
+                xytext=(0, 4),
+                textcoords="offset points",
+                ha="center",
+                fontsize=8,
+            )
+    fig.suptitle("Classical CNN vs. hybrid quantum simulations")
+    fig.tight_layout()
+    _save_and_show(fig, output_path)
+
+
 def plot_confusion_matrix(matrix, class_names, output_path):
     fig, ax = plt.subplots(figsize=(10, 8))
     ConfusionMatrixDisplay(matrix, display_labels=class_names).plot(

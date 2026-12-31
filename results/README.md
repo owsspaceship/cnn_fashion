@@ -18,4 +18,16 @@ Feature analysis also saves representative activation maps from both convolution
 
 Key feature outputs are `first_layer_filters.png`, `block1_activations.png`, `block2_activations.png`, `embedding_pca.png`, and `grad_cam_examples.png`. Their corresponding intermediate arrays are saved in `feature_stages_by_class.npz` and `grad_cam_examples.npz`.
 
+`quantum/grayscale/` is created when the optional quantum comparison cell runs (set `RUN_QUANTUM_EXPERIMENTS = True`). It contains a CSV and plot comparing the classical CNN with a quantum-head and a quantum-convolution variant by validation accuracy, training time, and validation inference time. The variants use PyTorch state-vector simulation on the full training and validation splits; results are not quantum-hardware performance claims.
+
+The initial fixed-seed, 10-epoch CPU comparison (50,000 training and 10,000 validation examples) measured:
+
+| Variant | Validation accuracy | Training loop | Validation pass |
+| --- | ---: | ---: | ---: |
+| Classical CNN | 92.73% | 254.4 s | 2.22 s |
+| Quantum classifier head | 89.82% | 278.8 s | 2.30 s |
+| Quantum convolution | 88.51% | 830.0 s | 7.11 s |
+
+For this task, keep the classical CNN: neither simulation replacement improved accuracy, and the convolution variant took 3.3× as long to train. This is one simulation run, not a general claim about quantum machine learning or quantum hardware.
+
 `eval/grayscale/error_analysis/` contains ranked confident errors, per-class accuracy/error counts, frequent confusion pairs, and the example grid. `eval/grayscale/calibration/` contains the reliability diagram and bin metrics; ECE is a 15-bin top-label estimate. `eval/grayscale/robustness/` contains clean and corrupted test accuracies and the severity curves. Test corruptions are reported for analysis only and are not used to tune the model.

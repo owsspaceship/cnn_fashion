@@ -1,0 +1,4 @@
+Variant,Validation accuracy,Training time (seconds),Validation inference (seconds),Training accuracy,Train loss,Validation loss,Parameters,Qubits,Training examples,Validation examples,Epochs,Best epoch,Simulator
+Classical CNN,0.9273,254.380673563,2.216140139999993,0.97388,0.37691437903404235,0.4789838804244995,421642,0,50000,10000,10,10,PyTorch CPU
+Quantum classifier head,0.8982,278.82918027200003,2.299465853000015,0.93236,0.6871308343124389,0.7615364333152771,420934,4,50000,10000,10,9,PyTorch CPU state vector
+Quantum convolution,0.8851,829.9579402579999,7.111199706000207,0.94496,0.4550063938522339,0.5828539194107055,405210,4,50000,10000,10,9,PyTorch CPU state vector

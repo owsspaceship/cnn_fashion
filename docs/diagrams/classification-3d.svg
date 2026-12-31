@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="590" viewBox="0 0 1200 590" role="img" aria-labelledby="title desc">
+  <title id="title">Three-dimensional CNN feature-map classification view</title>
+  <desc id="desc">Tensor blocks show spatial width, height, and channel depth as an image is transformed into learned feature maps and class scores.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#52627a"/>
+    </marker>
+    <style>
+      .front { stroke: #33445c; stroke-width: 2; }
+      .side { stroke: #33445c; stroke-width: 2; }
+      .top { stroke: #33445c; stroke-width: 2; }
+      .title { font: 700 24px Arial, sans-serif; fill: #182438; text-anchor: middle; }
+      .label { font: 700 16px Arial, sans-serif; fill: #182438; text-anchor: middle; }
+      .shape { font: 14px Arial, sans-serif; fill: #34445d; text-anchor: middle; }
+      .arrow { stroke: #52627a; stroke-width: 3; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1200" height="590" rx="24" fill="#f7f9fc"/>
+  <text x="600" y="42" class="title">3D view · image tensors become learned feature volumes</text>
+  <text x="600" y="76" class="shape">Tensor depth is the number of channels; each channel is a 2D map.</text>
+
+  <g transform="translate(66 195)">
+    <polygon class="top" points="0,0 26,-20 150,-20 124,0" fill="#f4f7fc"/>
+    <polygon class="side" points="124,0 150,-20 150,94 124,114" fill="#b9c8dc"/>
+    <rect class="front" x="0" y="0" width="124" height="114" fill="#e1e9f4"/>
+    <path d="M34 39l24-15 18 8 15 0 17 23-12 7-9-13v34H39V49l-9 13-12-7z" fill="#7286a1"/>
+    <text x="75" y="144" class="label">Pixels</text>
+    <text x="75" y="166" class="shape">28 × 28 × 1</text>
+  </g>
+  <path class="arrow" d="M234 250h54"/>
+  <text x="261" y="229" class="shape">Conv</text>
+  <g transform="translate(310 151)">
+    <polygon class="top" points="0,0 34,-25 158,-25 124,0" fill="#eaf3ff"/>
+    <polygon class="side" points="124,0 158,-25 158,89 124,114" fill="#8fb4df"/>
+    <rect class="front" x="0" y="0" width="124" height="114" fill="#bfd8f2"/>
+    <path d="M23 22h20v23H23zm34 0h20v23H57zm34 0h20v23H91zM23 55h20v23H23zm34 0h20v23H57zm34 0h20v23H91z" fill="#4e81b7"/>
+    <text x="76" y="147" class="label">Feature volume</text>
+    <text x="76" y="169" class="shape">28 × 28 × 32</text>
+  </g>
+  <path class="arrow" d="M490 250h58"/>
+  <text x="519" y="229" class="shape">Pool + conv</text>
+  <g transform="translate(570 178)">
+    <polygon class="top" points="0,0 42,-31 160,-31 118,0" fill="#f1edfc"/>
+    <polygon class="side" points="118,0 160,-31 160,83 118,114" fill="#a494d2"/>
+    <rect class="front" x="0" y="0" width="118" height="114" fill="#d8cff1"/>
+    <path d="M18 18h17v17H18zm27 0h17v17H45zm27 0h17v17H72zm27 0h17v17H99zM18 45h17v17H18zm27 0h17v17H45zm27 0h17v17H72zm27 0h17v17H99zM18 72h17v17H18zm27 0h17v17H45zm27 0h17v17H72zm27 0h17v17H99z" fill="#7864b0"/>
+    <text x="75" y="147" class="label">Feature volume</text>
+    <text x="75" y="169" class="shape">7 × 7 × 64</text>
+  </g>
+  <path class="arrow" d="M752 250h50"/>
+  <text x="777" y="229" class="shape">Flatten</text>
+  <g transform="translate(826 171)">
+    <rect class="front" x="0" y="0" width="82" height="150" rx="14" fill="#dff3e8"/>
+    <path d="M19 23h44M19 43h44M19 63h44M19 83h44M19 103h44M19 123h44" stroke="#6d9f7f" stroke-width="5"/>
+    <text x="41" y="184" class="label">Dense</text>
+    <text x="41" y="206" class="shape">128 values</text>
+  </g>
+  <path class="arrow" d="M927 250h48"/>
+  <text x="951" y="229" class="shape">Scores</text>
+  <g transform="translate(998 171)">
+    <rect class="front" x="0" y="0" width="118" height="150" rx="14" fill="#fff0d7"/>
+    <path d="M20 22h14M20 34h55M20 48h14M20 60h74M20 74h14M20 86h62M20 100h14M20 112h81M20 126h14" stroke="#c18f43" stroke-width="5"/>
+    <text x="59" y="184" class="label">10 classes</text>
+    <text x="59" y="206" class="shape">argmax → label</text>
+  </g>
+  <g transform="translate(150 440)">
+    <path d="M0 0h880" stroke="#9aa9bc" stroke-width="2"/>
+    <text x="440" y="42" class="shape">Width × height describe spatial detail; channel depth describes learned patterns.</text>
+    <text x="440" y="70" class="shape">Pooling shrinks spatial dimensions while later convolutions build more feature channels.</text>
+  </g>
+</svg>
