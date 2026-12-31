@@ -38,7 +38,7 @@
     <text x="76" y="169" class="shape">28 × 28 × 32</text>
   </g>
   <path class="arrow" d="M490 250h58"/>
-  <text x="519" y="229" class="shape">Pool + conv</text>
+  <text x="519" y="229" class="shape">Pool + conv + pool</text>
   <g transform="translate(570 178)">
     <polygon class="top" points="0,0 42,-31 160,-31 118,0" fill="#f1edfc"/>
     <polygon class="side" points="118,0 160,-31 160,83 118,114" fill="#a494d2"/>
